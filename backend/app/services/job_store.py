@@ -27,10 +27,11 @@ class FileJobStore:
     def create_job(self, payload: DetectionJobRequest) -> dict[str, Any]:
         now = utc_now()
         job_id = str(uuid4())
+        detection_mode = payload.detectionMode or "refinery"
         record = {
             "jobId": job_id,
             "status": "queued",
-            "progressMessage": "Queued for anomaly processing",
+            "progressMessage": f"Queued {detection_mode} detection job",
             "error": None,
             "resultPath": None,
             "createdAt": now.isoformat(),

@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field, model_validator
 
 
 JobStatus = Literal["queued", "running", "succeeded", "failed"]
+DetectionMode = Literal["refinery", "mine"]
 
 
 class DetectionJobRequest(BaseModel):
@@ -14,6 +15,7 @@ class DetectionJobRequest(BaseModel):
     startDate: date
     endDate: date
     preset: str | None = None
+    detectionMode: DetectionMode | None = None
 
     @model_validator(mode="after")
     def validate_dates_and_bbox(self) -> "DetectionJobRequest":
@@ -40,22 +42,43 @@ class DetectionJobStatusResponse(BaseModel):
     updatedAt: datetime
 
 
+class ScoreBreakdownItem(BaseModel):
+    id: str
+    label: str
+    value: float
+    active: bool
+
+
 class DetectionFeatureProperties(BaseModel):
     site_id: str
+    detection_mode: DetectionMode
     centroid: list[float]
     bbox: list[float]
     first_detection_at: str
     combined_confidence: float
     active_indicator_count: int
-    ndvi_score: float
-    thermal_score: float
-    sar_score: float
-    hydrocarbon_proxy_score: float
+    score_breakdown: list[ScoreBreakdownItem] = Field(default_factory=list)
+    ndvi_score: float | None = None
+    thermal_score: float | None = None
+    sar_score: float | None = None
+    hydrocarbon_proxy_score: float | None = None
+    mine_ndvi_loss_score: float | None = None
+    mine_bare_soil_score: float | None = None
+    mine_pond_score: float | None = None
+    mine_sediment_score: float | None = None
     source_dates: list[str]
     preview_before_url: str
     preview_after_url: str
     notes: str | None = None
     cluster_area_m2: float
+    estimated_pixel_count: float | None = None
+    water_fraction: float | None = None
+    land_fraction: float | None = None
+    new_pond_fraction: float | None = None
+    river_distance_m: float | None = None
+    elongation_ratio: float | None = None
+    bbox_width_m: float | None = None
+    bbox_height_m: float | None = None
     optical_confidence: Literal["good", "degraded"]
     tier: str | None = None
     source_name: str | None = None
@@ -69,13 +92,24 @@ class GeoJSONFeature(BaseModel):
 
 
 class ThresholdSnapshot(BaseModel):
-    ndvi_active_threshold: float
-    thermal_active_threshold: float
-    sar_active_threshold: float
-    hydrocarbon_proxy_active_threshold: float
-    min_active_indicators: int
+    detection_mode: DetectionMode
+    ndvi_active_threshold: float | None = None
+    thermal_active_threshold: float | None = None
+    sar_active_threshold: float | None = None
+    hydrocarbon_proxy_active_threshold: float | None = None
+    min_active_indicators: int | None = None
+    mine_ndvi_active_threshold: float | None = None
+    mine_bare_soil_active_threshold: float | None = None
+    mine_pond_active_threshold: float | None = None
+    mine_sediment_active_threshold: float | None = None
+    mine_sar_active_threshold: float | None = None
+    mine_min_active_indicators: int | None = None
     cluster_merge_radius_m: int
     min_cluster_pixels: int
+    mine_river_buffer_m: int | None = None
+    mine_max_stable_water_fraction: float | None = None
+    mine_max_cluster_area_m2: float | None = None
+    mine_min_new_pond_fraction: float | None = None
 
 
 class MapLayerDefinition(BaseModel):

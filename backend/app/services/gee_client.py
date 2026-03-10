@@ -5,7 +5,10 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-import ee
+try:
+    import ee
+except ModuleNotFoundError:  # pragma: no cover - exercised only in mock-only environments
+    ee = None
 
 
 def _resolve_credentials_path() -> Path | None:
@@ -33,6 +36,8 @@ def initialize_earth_engine(
 ) -> bool:
     if pipeline_mode != "gee":
         return False
+    if ee is None:
+        raise RuntimeError("earthengine-api is required when ILLEGAL_REFINERY_PIPELINE_MODE=gee")
 
     if not gee_project:
         raise RuntimeError(

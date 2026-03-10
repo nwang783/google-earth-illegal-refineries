@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createDetectionJob, getDetectionJob, getDetectionResult, getValidationSites } from "../lib/api";
 import type {
+  DetectionMode,
   DetectionJobRequest,
   DetectionResultResponse,
   GeoJsonFeature,
@@ -8,6 +9,29 @@ import type {
 } from "../lib/types";
 import { DetectionDrawer } from "../features/detections/DetectionDrawer";
 import { DetectionMap } from "../features/map/DetectionMap";
+
+const MODE_DEFAULTS = {
+  refinery: {
+    minLon: "-75.4",
+    minLat: "-4.95",
+    maxLon: "-73.9",
+    maxLat: "-3.35",
+    startDate: "2025-05-01",
+    endDate: "2025-05-30",
+    preset: "loreto_mvp",
+    detectionMode: "refinery" as DetectionMode,
+  },
+  mine: {
+    minLon: "-69.74",
+    minLat: "-13.10",
+    maxLon: "-69.35",
+    maxLat: "-12.78",
+    startDate: "2024-06-01",
+    endDate: "2024-08-15",
+    preset: "la_pampa_mvp",
+    detectionMode: "mine" as DetectionMode,
+  },
+};
 
 const DEFAULT_FORM = {
   minLon: "-75.4",
@@ -17,12 +41,13 @@ const DEFAULT_FORM = {
   startDate: "2025-05-01",
   endDate: "2025-05-30",
   preset: "loreto_mvp",
+  detectionMode: "refinery" as DetectionMode,
 };
 
 export function App() {
   const [form, setForm] = useState(DEFAULT_FORM);
   const [jobId, setJobId] = useState<string | null>(null);
-  const [jobMessage, setJobMessage] = useState("Ready to run a Loreto anomaly scan.");
+  const [jobMessage, setJobMessage] = useState("Ready to run a refinery detection scan.");
   const [result, setResult] = useState<DetectionResultResponse | null>(null);
   const [selectedDetection, setSelectedDetection] = useState<GeoJsonFeature | null>(null);
   const [validationSites, setValidationSites] = useState<ValidationCatalogResponse | null>(null);
@@ -30,12 +55,12 @@ export function App() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    getValidationSites()
+    getValidationSites(form.detectionMode)
       .then(setValidationSites)
       .catch((requestError: Error) => {
         setError(requestError.message);
       });
-  }, []);
+  }, [form.detectionMode]);
 
   useEffect(() => {
     if (!jobId) {
@@ -85,7 +110,10 @@ export function App() {
     if (!result) {
       return [];
     }
+    const modeLabel =
+      result.summary.runParameters.detectionMode === "mine" ? "Mine" : "Refinery";
     return [
+      `${modeLabel} mode`,
       `${result.summary.totalDetections} candidate sites`,
       `Optical coverage: ${result.summary.imageryCoverage.opticalCoveragePct}%`,
       `SAR coverage: ${result.summary.imageryCoverage.sarCoveragePct}%`,
@@ -100,7 +128,7 @@ export function App() {
     setError(null);
     setResult(null);
     setSelectedDetection(null);
-    setJobMessage("Submitting detection job...");
+    setJobMessage(`Submitting ${form.detectionMode} detection job...`);
 
     const payload: DetectionJobRequest = {
       bbox: [
@@ -112,12 +140,13 @@ export function App() {
       startDate: form.startDate,
       endDate: form.endDate,
       preset: form.preset,
+      detectionMode: form.detectionMode,
     };
 
     try {
       const created = await createDetectionJob(payload);
       setJobId(created.jobId);
-      setJobMessage(`Job ${created.jobId.slice(0, 8)} queued.`);
+      setJobMessage(`${form.detectionMode} job ${created.jobId.slice(0, 8)} queued.`);
     } catch (requestError) {
       setSubmitting(false);
       setError((requestError as Error).message);
@@ -129,10 +158,10 @@ export function App() {
       <header className="hero">
         <div>
           <p className="eyebrow">Google Earth Engine-backed MVP architecture</p>
-          <h1>Illegal Oil Refinery Detection Demo</h1>
+          <h1>Refinery And Mine Detection Demo</h1>
           <p className="lede">
-            Submit a bounded AOI and date range, review anomaly candidates on the map,
-            and inspect confidence signals before drawing any conclusions.
+            Submit a bounded AOI and date range, choose refinery or mine mode, then
+            review candidate disturbance signals before drawing any conclusions.
           </p>
         </div>
         <div className="status-card">
@@ -172,8 +201,20 @@ export function App() {
             Preset
             <input value={form.preset} onChange={(event) => setForm({ ...form, preset: event.target.value })} />
           </label>
+          <label>
+            Detection Mode
+            <select
+              value={form.detectionMode}
+              onChange={(event) =>
+                setForm(MODE_DEFAULTS[event.target.value as DetectionMode])
+              }
+            >
+              <option value="refinery">Refinery</option>
+              <option value="mine">Mine</option>
+            </select>
+          </label>
           <button type="submit" disabled={submitting}>
-            {submitting ? "Running..." : "Run Detection"}
+            {submitting ? "Running..." : `Run ${form.detectionMode === "mine" ? "Mine" : "Refinery"} Detection`}
           </button>
         </form>
       </section>
@@ -184,7 +225,7 @@ export function App() {
             <div>
               <h2>Map review</h2>
               <p>
-                Toggle Earth Engine imagery layers and validation sites from the layer
+                Toggle mode-specific imagery layers and validation sites from the layer
                 control in the upper-right corner.
               </p>
             </div>

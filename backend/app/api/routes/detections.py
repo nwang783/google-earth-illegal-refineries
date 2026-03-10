@@ -3,10 +3,11 @@ from __future__ import annotations
 from datetime import datetime
 from math import cos, radians
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, status
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Request, status
 
 from app.core.settings import Settings
 from app.models.schemas import (
+    DetectionMode,
     DetectionJobCreated,
     DetectionJobRequest,
     DetectionJobStatusResponse,
@@ -14,7 +15,7 @@ from app.models.schemas import (
     ValidationCatalogResponse,
 )
 from app.services.gee_pipeline import run_detection_pipeline
-from app.services.validation_catalog import load_validation_catalog
+from app.services.validation_catalog import load_validation_catalog_for_mode
 
 router = APIRouter(prefix="/detections", tags=["detections"])
 
@@ -43,14 +44,19 @@ def _result_url(request: Request, job_id: str) -> str:
     return str(request.url_for("get_detection_result", job_id=job_id))
 
 
+def _resolved_mode(payload: DetectionJobRequest) -> DetectionMode:
+    return payload.detectionMode or "refinery"
+
+
 def _run_job(request: Request, job_id: str, payload: DetectionJobRequest) -> None:
     store = request.app.state.job_store
     settings: Settings = request.app.state.settings
+    detection_mode = _resolved_mode(payload)
     try:
         progress_message = (
-            "Running Earth Engine anomaly pipeline"
+            f"Running {detection_mode} Earth Engine anomaly pipeline"
             if settings.pipeline_mode == "gee"
-            else "Computing anomaly layers"
+            else f"Computing {detection_mode} anomaly layers"
         )
         store.update_job(job_id, status="running", progressMessage=progress_message)
         result = run_detection_pipeline(settings, payload)
@@ -58,13 +64,13 @@ def _run_job(request: Request, job_id: str, payload: DetectionJobRequest) -> Non
         store.update_job(
             job_id,
             status="succeeded",
-            progressMessage="Detection run complete",
+            progressMessage=f"{detection_mode.capitalize()} detection run complete",
         )
     except Exception as exc:  # pragma: no cover - defensive API guardrail
         store.update_job(
             job_id,
             status="failed",
-            progressMessage="Detection run failed",
+            progressMessage=f"{detection_mode.capitalize()} detection run failed",
             error=str(exc),
         )
 
@@ -92,6 +98,8 @@ def create_detection_job(
 
     if payload.preset is None:
         payload.preset = settings.default_preset
+    if payload.detectionMode is None:
+        payload.detectionMode = "refinery"
 
     store = request.app.state.job_store
     job = store.create_job(payload)
@@ -127,7 +135,10 @@ def get_detection_result(job_id: str, request: Request) -> DetectionResultRespon
 
 
 @router.get("/validation/sites", response_model=ValidationCatalogResponse)
-def get_validation_sites(request: Request) -> ValidationCatalogResponse:
+def get_validation_sites(
+    request: Request,
+    detectionMode: DetectionMode = Query(default="refinery"),
+) -> ValidationCatalogResponse:
     settings: Settings = request.app.state.settings
-    catalog = load_validation_catalog(settings.validation_catalog_path)
+    catalog = load_validation_catalog_for_mode(settings, detectionMode)
     return ValidationCatalogResponse.model_validate(catalog)

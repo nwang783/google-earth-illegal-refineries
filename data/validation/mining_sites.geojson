@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-70.365, -12.838]
+      },
+      "properties": {
+        "name": "Madre de Dios alluvial mining reference",
+        "tier": "tier_1",
+        "notes": "Representative alluvial mining disturbance placeholder for mine-mode MVP validation."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-70.412, -12.901]
+      },
+      "properties": {
+        "name": "River-adjacent pond expansion candidate",
+        "tier": "tier_2",
+        "notes": "Analyst-reviewed pond-and-clearing disturbance used to exercise the mine pipeline."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-70.221, -12.744]
+      },
+      "properties": {
+        "name": "Oxbow lake negative control",
+        "tier": "tier_3",
+        "notes": "Stable natural waterbody included to monitor false positives from river dynamics."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-70.287, -12.689]
+      },
+      "properties": {
+        "name": "Fish pond negative control",
+        "tier": "tier_3",
+        "notes": "Non-target pond infrastructure used as a qualitative mine-mode control."
+      }
+    }
+  ]
+}

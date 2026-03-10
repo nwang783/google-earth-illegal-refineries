@@ -1,4 +1,5 @@
 import type {
+  DetectionMode,
   DetectionJobCreated,
   DetectionJobRequest,
   DetectionJobStatusResponse,
@@ -35,6 +36,8 @@ export function getDetectionResult(jobId: string) {
   return requestJson<DetectionResultResponse>(`/api/detections/jobs/${jobId}/result`);
 }
 
-export function getValidationSites() {
-  return requestJson<ValidationCatalogResponse>("/api/detections/validation/sites");
+export function getValidationSites(detectionMode: DetectionMode) {
+  return requestJson<ValidationCatalogResponse>(
+    `/api/detections/validation/sites?detectionMode=${encodeURIComponent(detectionMode)}`,
+  );
 }
