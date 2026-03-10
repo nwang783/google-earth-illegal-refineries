@@ -1,0 +1,1 @@
+{"root":["./src/main.tsx","./src/vite-env.d.ts","./src/app/app.tsx","./src/features/detections/detectiondrawer.tsx","./src/features/map/detectionmap.tsx","./src/lib/api.ts","./src/lib/types.ts"],"version":"5.9.3"}

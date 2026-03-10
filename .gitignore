@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+dist/
+.env
+backend/data/jobs/
+illegal-refineries-04e2b6e3f9e5.json

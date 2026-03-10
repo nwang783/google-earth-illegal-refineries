@@ -1,0 +1,53 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.782, -4.511]
+      },
+      "properties": {
+        "name": "Maranon corridor suspicious clearing",
+        "tier": "tier_2",
+        "notes": "Analyst-reviewed river-adjacent clearing selected as a Loreto demo candidate."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.396, -4.143]
+      },
+      "properties": {
+        "name": "Loreto hydrocarbon disturbance reference",
+        "tier": "tier_1",
+        "notes": "Placeholder public-report-derived disturbance reference for MVP tuning and validation."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.965, -4.021]
+      },
+      "properties": {
+        "name": "Ucayali transfer-point proxy",
+        "tier": "tier_1",
+        "notes": "Representative river transfer point used for local demo validation overlays."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-74.203, -3.712]
+      },
+      "properties": {
+        "name": "Negative control settlement",
+        "tier": "tier_3",
+        "notes": "Nearby control location included to compare candidate scoring against non-target river infrastructure."
+      }
+    }
+  ]
+}
